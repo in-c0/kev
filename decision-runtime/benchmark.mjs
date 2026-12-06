@@ -13,9 +13,9 @@ const cfg={baseUrl:process.env.KEV_BASE_URL||'http://127.0.0.1:8009',apiKey:proc
 const summaries={};let failed=0;
 for(const row of rows){
  const r=await evaluate({...row,requestId:randomUUID()},cfg);
- const s=summaries[row.policyId]??={requests:0,unavailable:0,advisory:0,review:0,abstain:0,blocked:0,latencies:[],questions:{}};
+ const s=summaries[row.policyId]??={requests:0,backendFailures:0,unavailable:0,advisory:0,review:0,abstain:0,blocked:0,latencies:[],questions:{}};
  s.requests++;s[r.status]++;s.latencies.push(r.elapsedMs);
- if(!r.answers){s.unavailable++;if(r.status==='unavailable')s.unavailable--;failed++;continue;}
+ if(!r.answers){s.backendFailures++;failed++;continue;}
  for(const [id,label] of Object.entries(row.labels??{})){
   const a=r.answers[id];if(!a)throw Error('unknown label: '+id);
   const m=s.questions[id]??={n:0,correct:0,brierSum:0};
